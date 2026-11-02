@@ -1,41 +1,43 @@
-const FEATURES = [
+import { PixelIcon, type PixelIconName } from "./pixel-icon";
+
+const FEATURES: { icon: PixelIconName; name: string; body: string }[] = [
   {
-    n: "01",
+    icon: "panels",
     name: "Three panels",
     body: "Notes on the left, content in the middle, outline on the right. Tab moves between them.",
   },
   {
-    n: "02",
+    icon: "vim",
     name: "Vim keybindings",
     body: "Navigate and edit with hjkl, w, b, 0, $ and the motions you already know.",
   },
   {
-    n: "03",
+    icon: "links",
     name: "Wiki links",
     body: "Link notes with [[note]] and get autocomplete as you type.",
   },
   {
-    n: "04",
+    icon: "graph",
     name: "Graph view",
     body: "See how your notes connect in an interactive graph with Ctrl+g.",
   },
   {
-    n: "05",
+    icon: "search",
     name: "Fast search",
     body: "Fuzzy file search and full text search across every note with Ctrl+k.",
   },
   {
-    n: "06",
+    icon: "journal",
     name: "Journal",
     body: "Open or create today's dated note with a single key.",
   },
   {
-    n: "07",
+    icon: "images",
     name: "Inline images",
     body: "Preview images in iTerm2, Kitty, WezTerm, Ghostty and Sixel terminals.",
   },
   {
-    n: "08",
+    icon: "themes",
     name: "Themes",
     body: "TOML based theming with a live theme picker on Ctrl+t.",
   },
@@ -47,11 +49,9 @@ export function Features() {
       <h2 className="font-medium text-text-muted">Features</h2>
       <ul className="mt-4 grid gap-px border border-border bg-border @min-[30rem]:grid-cols-2">
         {FEATURES.map((f) => (
-          <li key={f.n} className="bg-bg p-4">
-            <h3 className="flex items-baseline gap-3">
-              <span className="text-xs text-text-muted tabular-nums">{f.n}</span>
-              <span className="font-medium text-text-strong">{f.name}</span>
-            </h3>
+          <li key={f.name} className="bg-bg p-5">
+            <PixelIcon name={f.icon} className="size-12" />
+            <h3 className="mt-4 font-medium text-text-strong">{f.name}</h3>
             <p className="mt-2 leading-relaxed text-text-muted">{f.body}</p>
           </li>
         ))}

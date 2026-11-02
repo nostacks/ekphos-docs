@@ -5,6 +5,7 @@ import { Chip } from "@/components/chip";
 import { Features } from "@/components/features";
 import { Install } from "@/components/install";
 import { GitHubMark } from "@/components/logo";
+import { PixelIcon } from "@/components/pixel-icon";
 import { getRepoInfo, GITHUB_URL } from "@/lib/github";
 
 const SITE = "https://ekphos.nostacks.xyz";
@@ -53,16 +54,22 @@ export default async function HomePage() {
 
       <section className="mt-10">
         <Install />
-        <p className="mt-4 max-w-[60ch] leading-relaxed text-text-muted">
-          ekphos is in early development and moves fast. Update often, and read the{" "}
-          <Link
-            href="/docs/getting-started"
-            className="underline decoration-border-strong transition-[color,text-decoration-color] duration-150 hover:text-text-strong hover:decoration-text-strong"
-          >
-            getting started guide
-          </Link>{" "}
-          for first steps.
-        </p>
+        <aside className="mt-4 border border-accent/35 bg-accent/5 px-4 py-3.5">
+          <p className="flex items-center gap-2 font-medium text-accent">
+            <PixelIcon name="bolt" className="size-4 shrink-0" />
+            Heads up
+          </p>
+          <p className="mt-1.5 leading-relaxed text-text">
+            ekphos is in early development and moves fast. Update often, and read the{" "}
+            <Link
+              href="/docs/getting-started"
+              className="text-accent underline decoration-accent/40 transition-[text-decoration-color] duration-150 hover:decoration-accent"
+            >
+              getting started guide
+            </Link>{" "}
+            for first steps.
+          </p>
+        </aside>
       </section>
 
       <figure className="mt-10">
