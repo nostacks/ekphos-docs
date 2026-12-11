@@ -75,6 +75,9 @@ outline_collapsed = false
 # Group folders at the top of sidebar (like Obsidian)
 folders_first = true
 
+# Draw tree lines in the sidebar and outline
+show_tree_lines = true
+
 # Hide frontmatter in content view (show only tag badges)
 frontmatter_hidden = true
 
@@ -115,6 +118,7 @@ style = "outlined"
 | `sidebar_collapsed`       | bool    | `false`              | Start with sidebar collapsed          |
 | `outline_collapsed`       | bool    | `false`              | Start with outline collapsed          |
 | `folders_first`           | bool    | `true`               | Group folders at top of sidebar       |
+| `show_tree_lines`         | bool    | `true`               | Tree lines in sidebar and outline     |
 | `frontmatter_hidden`      | bool    | `true`               | Hide YAML frontmatter in content view |
 | `show_tags`               | bool    | `true`               | Show tag badges from frontmatter      |
 | `check_updates`           | bool    | `true`               | Check for updates on startup          |
@@ -262,6 +266,21 @@ press `Ctrl+t`, then `←` / `→` to flip between `outlined` and `flat` with a 
 preview, and `Enter` to save both the theme and the style. Editing the file by
 hand and pressing `Ctrl+Shift+R` works too. The surface colors used by `flat`
 style come from the [`[ui.flat]` theme section](/docs/themes#flat-style).
+
+### Tree Lines
+
+The sidebar and outline draw lines that connect each note to its folder and
+each heading to the heading above it. `└─` marks the last item in a folder or
+section. To hide them:
+
+```toml title="config.toml"
+[general]
+show_tree_lines = false
+```
+
+With lines on, outline headings indent under their parent heading, and a note
+with no `#` heading starts at the left edge. With lines off, headings indent by
+level. Press `Ctrl+Shift+R` to apply the change.
 
 ### Frontmatter Template Mappings
 
@@ -528,6 +547,8 @@ ekphos --clean-cache
 | `--clean-cache` | Clear search, graph, image, and last-note caches |
 
 Positional file paths can point to Markdown, `.base`, or `.canvas` files.
+Opening a path doesn't change `notes_dir`, so `ekphos` with no path still opens
+your notes directory.
 
 <Callout type="warn">
   Use `ekphos --reset` after major updates if you experience issues. This resets
@@ -553,6 +574,7 @@ outline_width_percent = 20
 sidebar_collapsed = false
 outline_collapsed = false
 folders_first = true
+show_tree_lines = true
 frontmatter_hidden = true
 show_tags = true
 check_updates = true
