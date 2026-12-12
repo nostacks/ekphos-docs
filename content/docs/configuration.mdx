@@ -99,6 +99,8 @@ style = "outlined"
 
 # Automatically lock unlocked encrypted notes after N minutes of inactivity (0 disables)
 auto_lock_minutes = 0
+
+easter_egg = false
 ```
 
 ### Options Reference
@@ -129,6 +131,7 @@ auto_lock_minutes = 0
 | `floating_cursor`         | bool    | `false`              | Start in floating cursor mode         |
 | `style`                   | string  | `outlined`           | Interface style: `outlined` or `flat` |
 | `auto_lock_minutes`       | integer | `0`                  | Idle minutes before auto-locking encrypted notes (`0` disables) |
+| `easter_egg`              | bool    | `false`              | Enable the easter egg                 |
 | `frontmatter_templates`   | table   | empty                 | Map vault folders to YAML templates   |
 
 New configuration files keep these options under `[general]`. Older files with
