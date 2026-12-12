@@ -96,6 +96,9 @@ floating_cursor = false
 # Interface style: "outlined" draws borders around panels, "flat" uses
 # background tints and an accent bar instead
 style = "outlined"
+
+# Automatically lock unlocked encrypted notes after N minutes of inactivity (0 disables)
+auto_lock_minutes = 0
 ```
 
 ### Options Reference
@@ -125,6 +128,7 @@ style = "outlined"
 | `transparent_bg`          | bool    | `false`              | Enable transparent background         |
 | `floating_cursor`         | bool    | `false`              | Start in floating cursor mode         |
 | `style`                   | string  | `outlined`           | Interface style: `outlined` or `flat` |
+| `auto_lock_minutes`       | integer | `0`                  | Idle minutes before auto-locking encrypted notes (`0` disables) |
 | `frontmatter_templates`   | table   | empty                 | Map vault folders to YAML templates   |
 
 New configuration files keep these options under `[general]`. Older files with
@@ -282,6 +286,22 @@ With lines on, outline headings indent under their parent heading, and a note
 with no `#` heading starts at the left edge. With lines off, headings indent by
 level. Press `Ctrl+Shift+R` to apply the change.
 
+### Auto-Lock
+
+Set `auto_lock_minutes` to automatically lock unlocked encrypted notes after a
+period of inactivity:
+
+```toml title="config.toml"
+[general]
+auto_lock_minutes = 15
+```
+
+When the timer expires, Ekphos saves any unsaved edits in an open encrypted
+note, wipes cached passphrases and decrypted bodies from memory, and returns
+encrypted notes to their locked screen. Leave it at `0` (the default) to lock
+only manually with `Ctrl+l`. See the [Encryption guide](/docs/encryption) for
+details.
+
 ### Frontmatter Template Mappings
 
 Map vault-relative folders to YAML files under
@@ -381,6 +401,9 @@ dialogs, search inputs, and Graph View remain fixed.
 | `show_help` | `?` | Global |
 | `reload_files` | `Shift+R` | Global |
 | `reload_config` | `Ctrl+Shift+R` | Global |
+| `toggle_encryption` | `Ctrl+E` | Encrypt or decrypt note / folder; outside zen mode |
+| `lock_vault` | `Ctrl+L` | Lock unlocked encrypted notes |
+| `change_encryption_password` | `Ctrl+Shift+E` | Change password of encrypted note; outside zen mode |
 | `open_quick_search` | `Ctrl+K` | Global |
 | `find_in_buffer` | `Ctrl+F` | Global |
 | `open_graph` | `Ctrl+G` | Global |
@@ -535,6 +558,11 @@ ekphos --reset
 
 # Clear search index cache
 ekphos --clean-cache
+
+# Encrypt or decrypt a note from the terminal
+ekphos --encrypt ~/notes/secret.md
+ekphos --decrypt --stdout ~/notes/secret.md
+ekphos --decrypt ~/notes/secret.md
 ```
 
 | Option          | Description                                      |
@@ -545,6 +573,8 @@ ekphos --clean-cache
 | `-d, --dir`     | Print notes directory path                       |
 | `--reset`       | Reset config and themes to defaults              |
 | `--clean-cache` | Clear search, graph, image, and last-note caches |
+| `--encrypt PATH` | Encrypt a note file in place                    |
+| `--decrypt PATH` | Decrypt an encrypted note file (add `--stdout` to print without modifying disk) |
 
 Positional file paths can point to Markdown, `.base`, or `.canvas` files.
 Opening a path doesn't change `notes_dir`, so `ekphos` with no path still opens

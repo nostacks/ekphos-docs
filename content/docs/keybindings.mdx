@@ -43,6 +43,9 @@ dialog. The tables below show the default bindings.
 | `F6`               | Choose Standard, Vim, or Helix editing         |
 | `R`                | Reload files                                  |
 | `Ctrl+Shift+R`     | Reload config and theme                       |
+| `Ctrl+e`           | Encrypt or decrypt selected note or folder    |
+| `Ctrl+l`           | Lock unlocked encrypted notes                 |
+| `Ctrl+Shift+e`     | Change password of the current encrypted note |
 
 ### Help Dialog
 
@@ -584,6 +587,10 @@ Press `:` to enter command mode.
 | `:q`            | Quit (exit edit mode)      |
 | `:wq`           | Save and quit              |
 | `:q!`           | Quit without saving        |
+| `:encrypt`      | Encrypt the current note   |
+| `:decrypt`      | Permanently decrypt note   |
+| `:lock`         | Lock unlocked notes        |
+| `:passwd`       | Change note password       |
 | `:{n}`          | Go to line n               |
 | `:%s/pat/rep/g` | Substitute all occurrences |
 

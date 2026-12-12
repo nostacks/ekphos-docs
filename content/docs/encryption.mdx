@@ -1,0 +1,157 @@
+---
+title: Encryption
+description: Encrypt individual notes or folders with a password while keeping files local and sync-friendly
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+
+Ekphos lets you encrypt individual Markdown notes, `.base` files, `.canvas`
+files, or entire folders with a password. Encrypted files stay in place with
+their original filenames so wiki links, folders, git history, and cloud sync
+keep working without renaming anything.
+
+## Encrypting and Decrypting
+
+Press `Ctrl+e` (configurable as [`toggle_encryption`](/docs/configuration#command-reference))
+to encrypt or decrypt the current selection:
+
+- **Plain note:** If you have not unlocked a password in this session yet,
+  Ekphos asks you to set and confirm a password. If a session password is
+  already active, Ekphos encrypts the note with it right away.
+- **Encrypted note:** Prompts for the password if locked, asks for confirmation,
+  and writes plaintext back to disk atomically.
+- **Folder (in the sidebar):** If the folder contains any plain notes, Ekphos
+  encrypts all plain notes inside it (including nested subfolders). If every
+  note in the folder is already encrypted, Ekphos offers to decrypt them back to
+  plaintext.
+
+You can also change the password of an encrypted note with `Ctrl+Shift+e`
+(`change_encryption_password`), or run encryption commands from Vim and Helix
+command mode while editing:
+
+| Command | Action |
+| ------- | ------ |
+| `:encrypt` | Encrypt the current note |
+| `:decrypt` | Permanently decrypt the current note |
+| `:lock` | Lock the vault and clear cached keys |
+| `:passwd` / `:password` | Set a new password for the current encrypted note |
+
+<Callout type="warn">
+  Encryption is strictly local and zero-knowledge. There is no password reset or
+  recovery key. If you forget the password used to encrypt a file, its contents
+  cannot be recovered.
+</Callout>
+
+## Unlocking, Editing, and Locking
+
+Moving through the sidebar onto a locked note does not pop up a modal and steal
+focus. Instead, the content panel displays a locked screen with shortcut hints.
+Press `Enter` (or click the note, or press `e` to edit) to open the masked
+password dialog. Password dialogs accept normal typing, `Ctrl+v` / terminal
+paste, and `Ctrl+u` to clear the field.
+
+### Session Password and Per-Note Fallback
+
+Once you unlock one encrypted note, Ekphos keeps that passphrase in memory for
+the session and automatically unlocks any other encrypted note using the same
+password as you navigate.
+
+If another file in the vault was encrypted with a different password, Ekphos
+keeps it locked and notifies you that it uses a different password. Unlocking it
+stores a separate per-note passphrase in memory without replacing your main
+session password.
+
+### Transparent Saves
+
+Editing an unlocked encrypted note in Standard, Vim, or Helix mode works like a
+plain note. Saving (`Ctrl+s` or `:w`), interactive Canvas edits, and checkbox
+toggles automatically re-encrypt the file on disk with a fresh salt and nonce.
+
+### Locking the Vault
+
+Press `Ctrl+l` (`lock_vault`) or run `:lock` at any time to lock the vault:
+
+- Saves any unsaved edits in an open encrypted note first (encrypted on disk)
+- Zeroizes the session passphrase and all per-note passphrases in memory
+- Evicts decrypted note bodies from the in-memory body cache and clears
+  decrypted frontmatter metadata
+- Returns encrypted notes to the locked screen
+
+You can also configure an idle auto-lock timeout in
+[`config.toml`](/docs/configuration#auto-lock):
+
+```toml title="config.toml"
+[general]
+auto_lock_minutes = 15
+```
+
+Set `auto_lock_minutes = 0` (the default) to disable automatic locking.
+
+### Visual Indicators
+
+- **Sidebar:** Encrypted Markdown notes show a `◈` marker next to the filename
+  (amber while locked, green while unlocked). Encrypted `.base` (`▦`) and
+  `.canvas` (`◇`) files tint their icon the same way.
+- **Content header:** Shows `◈` next to the active note title.
+- **Status bar:** Displays `◈ locked`, `◈ encrypted`, or `◈ unlocked` (when a
+  session password is active while viewing a plain note).
+
+## Privacy With Search, Graph, Tasks, and Projects
+
+Ekphos never writes decrypted content, tokens, tags, or wiki links from
+encrypted notes into persistent disk caches (`EKPHSRCH`, `graph_index.bin`, or
+`graph_layout.bin`).
+
+| Feature | While locked | While unlocked |
+| ------- | ------------ | -------------- |
+| **Quick Search (Content)** | Skips locked notes and shows a reminder in the dialog footer | Searches decrypted bodies in memory alongside plain notes |
+| **Quick Search (Files) & Sidebar** | Matches visible filenames | Matches visible filenames |
+| **Graph View** | Excludes locked encrypted notes | Merges unlocked links and tags in memory without writing them to disk |
+| **Task View** | Skips locked encrypted notes | Shows `#task` items in memory; toggling a checkbox re-encrypts the file on disk |
+| **Projects (`.base`)** | Omits locked note properties, tags, and links | Evaluates decrypted frontmatter, tags, and links in memory |
+| **Move / Rename wiki links** | Skips locked files without modifying them | Updates `[[links]]` inside unlocked notes and re-encrypts them atomically |
+
+## File Format and Cryptography
+
+Encrypted files are UTF-8 ASCII-armored text envelopes:
+
+```text
+-----BEGIN EKPHOS ENCRYPTED NOTE-----
+version: 1
+kdf: argon2id,m=65536,t=3,p=1
+salt: <base64>
+nonce: <base64>
+
+<base64 ciphertext + authentication tag>
+-----END EKPHOS ENCRYPTED NOTE-----
+```
+
+- **Key derivation:** Argon2id (`64 MiB` memory, `3` iterations, `1` lane) with
+  a unique 16-byte random salt per file.
+- **Cipher:** XChaCha20-Poly1305 with a unique 24-byte random nonce generated on
+  every save.
+- **Header authentication:** The `version`, `kdf`, `salt`, and `nonce` lines are
+  bound as AEAD associated data (AAD), so any tampering with header parameters
+  fails decryption.
+- **Full-file coverage:** YAML frontmatter is encrypted together with the note
+  body so titles, tags, dates, and custom properties are not exposed on disk.
+- **Atomic writes:** Every encrypt, decrypt, and encrypted save writes to a
+  flushed temporary sibling file before renaming into place.
+
+## CLI Commands
+
+You can encrypt or decrypt files from the terminal without opening the TUI:
+
+```bash
+# Encrypt a file in place (prompts for password and confirmation)
+ekphos --encrypt ~/notes/secret.md
+
+# Decrypt a file to stdout without modifying the file on disk
+ekphos --decrypt --stdout ~/notes/secret.md
+
+# Decrypt a file in place back to plaintext
+ekphos --decrypt ~/notes/secret.md
+```
+
+Passphrase prompts disable terminal echo on interactive terminals and also
+accept piped stdin for scripting.
